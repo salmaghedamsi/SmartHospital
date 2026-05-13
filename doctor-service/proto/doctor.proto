@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package doctor;
+
+service DoctorService {
+  rpc CreateDoctor (Doctor) returns (DoctorResponse);
+  rpc GetDoctor (DoctorId) returns (Doctor);
+  rpc GetAllDoctors (Empty) returns (DoctorList);
+}
+
+message Doctor {
+  int32 id = 1;
+  string name = 2;
+  string specialty = 3;
+  string email = 4;
+}
+
+message DoctorId {
+  int32 id = 1;
+}
+
+message DoctorResponse {
+  string message = 1;
+  Doctor doctor = 2;
+}
+
+message DoctorList {
+  repeated Doctor doctors = 1;
+}
+
+message Empty {}
