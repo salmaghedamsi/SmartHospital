@@ -1,0 +1,17 @@
+{
+  "name": "appointment-service",
+  "version": "1.0.0",
+  "description": "Appointment management microservice",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.3",
+    "@grpc/proto-loader": "^0.8.1",
+    "sqlite3": "^6.0.1"
+  }
+}

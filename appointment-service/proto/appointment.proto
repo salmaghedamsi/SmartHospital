@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package appointment;
+
+message CreateAppointmentRequest {
+  int32 patientId = 1;
+  int32 doctorId = 2;
+  string date = 3;
+}
+
+message CreateAppointmentResponse {
+  int32 id = 1;
+  int32 patientId = 2;
+  int32 doctorId = 3;
+  string date = 4;
+  string status = 5;
+  string message = 6;
+}
+
+message GetAppointmentRequest {
+  int32 id = 1;
+}
+
+message GetAppointmentResponse {
+  int32 id = 1;
+  int32 patientId = 2;
+  int32 doctorId = 3;
+  string date = 4;
+  string status = 5;
+}
+
+message GetAllAppointmentsRequest {}
+
+message GetAllAppointmentsResponse {
+  repeated GetAppointmentResponse appointments = 1;
+}
+
+service AppointmentService {
+  rpc CreateAppointment(CreateAppointmentRequest) returns (CreateAppointmentResponse);
+  rpc GetAppointment(GetAppointmentRequest) returns (GetAppointmentResponse);
+  rpc GetAllAppointments(GetAllAppointmentsRequest) returns (GetAllAppointmentsResponse);
+}

@@ -57,6 +57,75 @@ app.get("/doctors", (req, res) => {
     res.send(response);
   });
 });
+
+// ============ APPOINTMENT SERVICE ============
+const appointmentProto = grpc.loadPackageDefinition(
+  protoLoader.loadSync("../appointment-service/proto/appointment.proto")
+);
+
+const appointmentClient = new appointmentProto.appointment.AppointmentService(
+  "localhost:50053",
+  grpc.credentials.createInsecure()
+);
+
+app.post("/appointments", (req, res) => {
+  appointmentClient.CreateAppointment(req.body, (err, response) => {
+    if (err) return res.status(500).send(err);
+    res.send(response);
+  });
+});
+
+app.get("/appointments", (req, res) => {
+  appointmentClient.GetAllAppointments({}, (err, response) => {
+    if (err) return res.status(500).send(err);
+    res.send(response);
+  });
+});
+
+app.get("/appointments/:id", (req, res) => {
+  appointmentClient.GetAppointment(
+    { id: Number(req.params.id) },
+    (err, response) => {
+      if (err) return res.status(500).send(err);
+      res.send(response);
+    }
+  );
+});
+
+// ============ NOTIFICATION SERVICE ============
+const notificationProto = grpc.loadPackageDefinition(
+  protoLoader.loadSync("../notification-service/proto/notification.proto")
+);
+
+const notificationClient = new notificationProto.notification.NotificationService(
+  "localhost:50054",
+  grpc.credentials.createInsecure()
+);
+
+app.post("/notifications", (req, res) => {
+  notificationClient.SendNotification(req.body, (err, response) => {
+    if (err) return res.status(500).send(err);
+    res.send(response);
+  });
+});
+
+app.get("/notifications", (req, res) => {
+  notificationClient.GetAllNotifications({}, (err, response) => {
+    if (err) return res.status(500).send(err);
+    res.send(response);
+  });
+});
+
+app.get("/notifications/:id", (req, res) => {
+  notificationClient.GetNotification(
+    { id: Number(req.params.id) },
+    (err, response) => {
+      if (err) return res.status(500).send(err);
+      res.send(response);
+    }
+  );
+});
+
 app.listen(3000, () => {
   console.log('API Gateway running on port 3000');
 });
