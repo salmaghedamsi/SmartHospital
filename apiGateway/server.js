@@ -5,127 +5,179 @@ const path = require('path');
 
 const app = express();
 app.use(express.json());
-const packageDefinition = protoLoader.loadSync(
-  path.join(__dirname, 'proto/patient.proto')
+
+/* =========================================================
+   🟢 PATIENT SERVICE
+========================================================= */
+
+const patientDef = protoLoader.loadSync(
+  path.join(__dirname, '../patient-service/proto/patient.proto'),
+  { keepCase: true }
 );
 
-const patientProto =
-  grpc.loadPackageDefinition(packageDefinition).patient;
-  const client = new patientProto.PatientService(
+const patientProto = grpc.loadPackageDefinition(patientDef).patient;
+
+const patientClient = new patientProto.PatientService(
   'localhost:50051',
   grpc.credentials.createInsecure()
 );
 
 app.post('/patients', (req, res) => {
-  client.CreatePatient(req.body, (err, response) => {
-    if (err) {
-      return res.status(500).send(err.message);
-    }
+  patientClient.CreatePatient(req.body, (err, response) => {
+    if (err) return res.status(500).send(err.message);
     res.json(response);
   });
 });
+
 app.get('/patients/:id', (req, res) => {
-  client.GetPatient(
+  patientClient.GetPatient(
     { id: Number(req.params.id) },
     (err, response) => {
-      if (err) {
-        return res.status(500).send(err.message);
-      }
+      if (err) return res.status(500).send(err.message);
       res.json(response);
     }
   );
 });
 
-const doctorProto = grpc.loadPackageDefinition(
-  protoLoader.loadSync("../doctor-service/proto/doctor.proto")
+/* =========================================================
+   🟣 DOCTOR SERVICE
+========================================================= */
+
+const doctorPackageDef = protoLoader.loadSync(
+  path.join(__dirname, '../doctor-service/proto/doctor.proto'),
+  {
+    keepCase: true,
+    longs: String,
+    enums: String,
+    defaults: true,
+    oneofs: true,
+  }
 );
 
-const doctorClient = new doctorProto.doctor.DoctorService(
-  "localhost:50052",
+const doctorProto = grpc.loadPackageDefinition(doctorPackageDef).doctor;
+
+const doctorClient = new doctorProto.DoctorService(
+  'localhost:50052',
   grpc.credentials.createInsecure()
 );
-app.post("/doctors", (req, res) => {
+
+app.post('/doctors', (req, res) => {
   doctorClient.CreateDoctor(req.body, (err, response) => {
-    if (err) return res.status(500).send(err);
-    res.send(response);
+    if (err) return res.status(500).send(err.message);
+    res.json(response);
   });
 });
 
-app.get("/doctors", (req, res) => {
+app.get('/doctors', (req, res) => {
   doctorClient.GetAllDoctors({}, (err, response) => {
-    if (err) return res.status(500).send(err);
-    res.send(response);
+    if (err) return res.status(500).send(err.message);
+    res.json(response);
   });
 });
 
-// ============ APPOINTMENT SERVICE ============
-const appointmentProto = grpc.loadPackageDefinition(
-  protoLoader.loadSync("../appointment-service/proto/appointment.proto")
+/* =========================================================
+   🔵 APPOINTMENT SERVICE
+========================================================= */
+const appointmentDef = protoLoader.loadSync(
+  path.join(__dirname, '../appointment-service/proto/appointment.proto'),
+  {
+    keepCase: true,
+    longs: String,
+    enums: String,
+    defaults: true,
+    oneofs: true,
+  }
 );
 
-const appointmentClient = new appointmentProto.appointment.AppointmentService(
-  "localhost:50053",
+const appointmentProto =
+  grpc.loadPackageDefinition(appointmentDef).appointment;
+
+const appointmentClient = new appointmentProto.AppointmentService(
+  'localhost:50053',
   grpc.credentials.createInsecure()
 );
 
-app.post("/appointments", (req, res) => {
+/* CREATE */
+app.post('/appointments', (req, res) => {
   appointmentClient.CreateAppointment(req.body, (err, response) => {
-    if (err) return res.status(500).send(err);
-    res.send(response);
+    if (err) return res.status(500).send(err.message);
+    res.json(response);
   });
 });
 
-app.get("/appointments", (req, res) => {
+/* GET ALL */
+app.get('/appointments', (req, res) => {
   appointmentClient.GetAllAppointments({}, (err, response) => {
-    if (err) return res.status(500).send(err);
-    res.send(response);
+    if (err) return res.status(500).send(err.message);
+    res.json(response);
   });
 });
 
-app.get("/appointments/:id", (req, res) => {
+/* GET ONE */
+app.get('/appointments/:id', (req, res) => {
   appointmentClient.GetAppointment(
     { id: Number(req.params.id) },
     (err, response) => {
-      if (err) return res.status(500).send(err);
-      res.send(response);
+      if (err) return res.status(500).send(err.message);
+      res.json(response);
     }
   );
 });
+/* =========================================================
+   🔔 NOTIFICATION SERVICE
+========================================================= */
 
-// ============ NOTIFICATION SERVICE ============
-const notificationProto = grpc.loadPackageDefinition(
-  protoLoader.loadSync("../notification-service/proto/notification.proto")
+const notificationPackageDef = protoLoader.loadSync(
+  path.join(__dirname, '../notification-service/proto/notification.proto'),
+  {
+    keepCase: true,
+    longs: String,
+    enums: String,
+    defaults: true,
+    oneofs: true,
+  }
 );
 
-const notificationClient = new notificationProto.notification.NotificationService(
-  "localhost:50054",
-  grpc.credentials.createInsecure()
-);
+const notificationProto =
+  grpc.loadPackageDefinition(notificationPackageDef).notification;
 
-app.post("/notifications", (req, res) => {
+const notificationClient =
+  new notificationProto.NotificationService(
+    'localhost:50054',
+    grpc.credentials.createInsecure()
+  );
+
+// ➕ Send Notification
+app.post('/notifications', (req, res) => {
   notificationClient.SendNotification(req.body, (err, response) => {
-    if (err) return res.status(500).send(err);
-    res.send(response);
+    if (err) return res.status(500).send(err.message);
+    res.json(response);
   });
 });
 
-app.get("/notifications", (req, res) => {
+// 📋 Get All Notifications
+app.get('/notifications', (req, res) => {
   notificationClient.GetAllNotifications({}, (err, response) => {
-    if (err) return res.status(500).send(err);
-    res.send(response);
+    if (err) return res.status(500).send(err.message);
+    res.json(response);
   });
 });
 
-app.get("/notifications/:id", (req, res) => {
+// 🔍 Get Notification by ID
+app.get('/notifications/:id', (req, res) => {
   notificationClient.GetNotification(
     { id: Number(req.params.id) },
     (err, response) => {
-      if (err) return res.status(500).send(err);
-      res.send(response);
+      if (err) return res.status(500).send(err.message);
+      res.json(response);
     }
   );
 });
 
+/* =========================================================
+   🚀 START SERVER
+========================================================= */
+
 app.listen(3000, () => {
-  console.log('API Gateway running on port 3000');
+  console.log(' API Gateway running on port 3000');
 });
