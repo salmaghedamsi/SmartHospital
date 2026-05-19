@@ -2,6 +2,11 @@ const express = require('express');
 const grpc = require('@grpc/grpc-js');
 const protoLoader = require('@grpc/proto-loader');
 const path = require('path');
+const { ApolloServer } = require('@apollo/server');
+const { expressMiddleware } = require('@apollo/server/express4');
+const { addResolversToSchema } = require('@graphql-tools/schema');
+const hospitalSchemaPromise = require('./hospitalSchema');
+const hospitalResolver = require('./hospitalResolver');
 
 const app = express();
 app.use(express.json());
@@ -175,9 +180,42 @@ app.get('/notifications/:id', (req, res) => {
 });
 
 /* =========================================================
-   🚀 START SERVER
+   🚀 START SERVER - GRAPHQL + REST
 ========================================================= */
 
-app.listen(3000, () => {
-  console.log(' API Gateway running on port 3000');
-});
+async function startServer() {
+  try {
+    // Charger le schéma GraphQL
+    const hospitalSchema = await hospitalSchemaPromise;
+    
+    // Ajouter les resolvers au schéma
+    const schemaWithResolvers = addResolversToSchema({
+      schema: hospitalSchema,
+      resolvers: hospitalResolver,
+    });
+
+    // Créer le serveur Apollo
+    const server = new ApolloServer({
+      schema: schemaWithResolvers,
+      introspection: true,
+    });
+
+    await server.start();
+    
+    // Middleware Apollo pour les requêtes GraphQL
+    app.use('/graphql', expressMiddleware(server));
+
+    // Démarrer le serveur Express
+    app.listen(3000, () => {
+      console.log('✅ API Gateway running on port 3000');
+      console.log('📊 REST API: /patients, /doctors, /appointments, /notifications');
+      console.log('📈 GraphQL Studio: http://localhost:3000/graphql');
+    });
+
+  } catch (error) {
+    console.error('❌ Erreur au démarrage du serveur:', error);
+    process.exit(1);
+  }
+}
+
+startServer();

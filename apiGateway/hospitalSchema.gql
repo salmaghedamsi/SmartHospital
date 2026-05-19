@@ -1,0 +1,57 @@
+type Patient {
+  id: ID!
+  name: String!
+  age: Int!
+  gender: String!
+}
+
+type Doctor {
+  id: ID!
+  name: String!
+  specialty: String!
+  email: String!
+}
+
+type Appointment {
+  id: ID!
+  patientId: ID!
+  doctorId: ID!
+  date: String!
+  status: String!
+  patient: Patient
+  doctor: Doctor
+}
+
+type Query {
+  # Patients
+  patient(id: ID!): Patient
+  allPatients: [Patient!]!
+  
+  # Doctors
+  doctor(id: ID!): Doctor
+  allDoctors: [Doctor!]!
+  doctorsBySpecialty(specialty: String!): [Doctor!]!
+  
+  # Appointments
+  appointment(id: ID!): Appointment
+  allAppointments: [Appointment!]!
+  appointmentsByPatient(patientId: ID!): [Appointment!]!
+  appointmentsByDoctor(doctorId: ID!): [Appointment!]!
+}
+
+type Mutation {
+  # Patient Mutations
+  createPatient(name: String!, age: Int!, gender: String!): Patient!
+  updatePatient(id: ID!, name: String, age: Int, gender: String): Patient
+  deletePatient(id: ID!): ID!
+  
+  # Doctor Mutations
+  createDoctor(name: String!, specialty: String!, email: String!): Doctor!
+  updateDoctor(id: ID!, name: String, specialty: String, email: String): Doctor
+  deleteDoctor(id: ID!): ID!
+  
+  # Appointment Mutations
+  createAppointment(patientId: ID!, doctorId: ID!, date: String!): Appointment!
+  updateAppointmentStatus(id: ID!, status: String!): Appointment
+  deleteAppointment(id: ID!): ID!
+}
